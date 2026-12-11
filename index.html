@@ -2960,26 +2960,55 @@ function pemToArrayBuffer(pem) {
 
 async function verifyLicenseKey(licenseKey) {
     try {
-        if (!window.LicenseSDK) {
-            return { ok: false, reason: 'SDK не загружен' };
+        const parts = licenseKey.trim().split('.');
+        if (parts.length !== 2) {
+            return { ok: false, reason: 'Неверный формат ключа' };
         }
-
-        const client = window.LicenseSDK.createLicenseClient({
-            appId: 'app_delo',
-            majorVersion: 1,
-            deviceId: null, // для портативного ключа deviceId не нужен
-            publicKeys: {
-                'key-20261125-a42251': LICENSE_PUBLIC_KEY
-            }
-        });
-
-        const result = client.verify(licenseKey);
         
-        if (result.valid) {
-            return { ok: true, payload: result };
-        } else {
-            return { ok: false, reason: result.error || 'Ключ недействителен' };
+        const [payloadB64, sigB64] = parts;
+        
+        // Декодируем payload
+        const payloadJson = atob(payloadB64);
+        const payload = JSON.parse(payloadJson);
+        
+        // Импортируем публичный ключ
+        const publicKeyBytes = Uint8Array.from(atob(LICENSE_PUBLIC_KEY), c => c.charCodeAt(0));
+        const publicKey = await crypto.subtle.importKey(
+            "raw",
+            publicKeyBytes,
+            { name: "Ed25519" },
+            false,
+            ["verify"]
+        );
+        
+        // Декодируем подпись
+        const signatureBytes = Uint8Array.from(atob(sigB64), c => c.charCodeAt(0));
+        
+        // Проверяем подпись
+        const dataBytes = new TextEncoder().encode(payloadB64);
+        const isValid = await crypto.subtle.verify(
+            { name: "Ed25519" },
+            publicKey,
+            signatureBytes,
+            dataBytes
+        );
+        
+        if (!isValid) {
+            return { ok: false, reason: 'Неверная подпись ключа' };
         }
+        
+        // Проверяем срок
+        if (payload.expires && new Date(payload.expires) < new Date()) {
+            return { ok: false, reason: 'Срок действия ключа истёк', payload };
+        }
+        
+        // Проверяем привязку к устройству
+        const deviceId = getDeviceId();
+        if (payload.deviceId && payload.deviceId !== deviceId) {
+            return { ok: false, reason: 'Ключ выдан для другого устройства', payload };
+        }
+        
+        return { ok: true, payload };
     } catch (e) {
         return { ok: false, reason: 'Ошибка проверки: ' + e.message };
     }
