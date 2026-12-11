@@ -2997,12 +2997,7 @@ function getDeviceId() {
 }
 
 function getDeviceCode() {
-    const id = getDeviceId();
-    const clean = id.replace('dev_', '').toUpperCase();
-    const deviceIdFormatted = clean.match(/.{1,4}/g).join('-');
-    // Формат, который ожидает менеджер для device-bound приложений:
-    // appId.majorVersion.deviceId
-    return `app_delo.1.${deviceIdFormatted}`;
+    return getDeviceId();
 }
 
 function isLicenseActive() {
@@ -5503,11 +5498,6 @@ document.getElementById('saleDate').addEventListener('change', function() {
         }
     })();
     </script>
-
-    <script type="module">
-import { createLicenseClient } from 'https://esm.sh/@ben0918/offline-license-manager';
-window.LicenseSDK = { createLicenseClient };
-</script>
 
 </body>
 
