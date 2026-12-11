@@ -3012,7 +3012,10 @@ function getDeviceId() {
 function getDeviceCode() {
     const id = getDeviceId();
     const clean = id.replace('dev_', '').toUpperCase();
-    return clean.match(/.{1,4}/g).join('-');
+    const deviceIdFormatted = clean.match(/.{1,4}/g).join('-');
+    // Формат, который ожидает менеджер для device-bound приложений:
+    // appId.majorVersion.deviceId
+    return `app_delo.1.${deviceIdFormatted}`;
 }
 
 function isLicenseActive() {
