@@ -2404,6 +2404,7 @@
         <h2>⚙️ Настройки</h2>
 <div class="settings-list">
     <button onclick="openShopNameFromSettings()">🏪 Название магазина</button>
+    <button onclick="openLicenseFromSettings()">🔑 Лицензия</button>
     <button onclick="openSyncFromSettings()">🔄 Синхронизация</button>
     <button onclick="openCategoriesFromSettings()">📂 Редактирование категорий</button>
     <button onclick="openBackupFromSettings()">💾 Сохранить всё (файл)</button>
@@ -2454,10 +2455,11 @@
             <input type="text" id="licenseKeyInput" placeholder="Вставьте ключ, полученный от продавца" style="font-family:monospace;font-size:13px;">
         </div>
         <div id="licenseError" style="display:none;color:#fc8181;font-size:13px;margin-top:8px;"></div>
-        <div class="modal-actions">
-            <button type="button" class="btn-modal-cancel" onclick="closeLicenseModal()">Позже</button>
-            <button type="button" class="btn-modal-save" onclick="activateLicense()">🔑 Активировать</button>
-        </div>
+     <div class="modal-actions" style="flex-wrap:wrap;">
+    <button type="button" class="btn-modal-cancel" onclick="closeLicenseModal()">Позже</button>
+    <button type="button" class="btn-modal-save" onclick="activateLicense()">🔑 Активировать</button>
+    <button type="button" class="btn-modal-save" style="background:linear-gradient(135deg,#0ea5e9 0%,#0284c7 100%);" onclick="showBuyLicenseInfo()">🛒 Купить лицензию</button>
+</div>
     </div>
 </div>
 
@@ -3094,6 +3096,11 @@ function closeSettingsMenu() {
     document.getElementById('settingsMenuModal').classList.remove('active');
 }
 
+function openLicenseFromSettings() {
+    closeSettingsMenu();
+    showLicenseModal();
+}
+
 function openShopNameFromSettings() {
     closeSettingsMenu();
     document.getElementById('shopNameInput').value = shopName === DEFAULT_SHOP_NAME ? '' : shopName;
@@ -3164,6 +3171,11 @@ function showLicenseModal() {
         trialInfo.style.display = 'none';
         expiredInfo.style.display = 'block';
     }
+}
+
+function showBuyLicenseInfo() {
+    // Пока заглушка — потом заменим на ваш контакт
+    alert('Для покупки лицензии свяжитесь с продавцом:\n\n📧 email: (укажите позже)\n💬 Telegram: (укажите позже)\n\nПосле оплаты вы получите лицензионный ключ, который нужно ввести в поле выше.');
 }
 
 function closeLicenseModal() {
@@ -5360,9 +5372,11 @@ if (!saleDateInput.value || saleDateInput.dataset.auto === 'true') {
 
                 // Лицензирование: проверка при старте
     getDeviceId();
-    if (isTrialExpired() && !isLicenseActive()) {
-        setTimeout(showLicenseModal, 800);
-    }
+// Модалка активации показывается автоматически только если триал истёк
+// В любой момент её можно открыть через настройки (🔑 Лицензия)
+if (isTrialExpired() && !isLicenseActive()) {
+    setTimeout(showLicenseModal, 800);
+}
     updateLicenseUI();
 
 // Восстановление автосохранения
