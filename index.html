@@ -1255,7 +1255,6 @@
             background: rgba(0,0,0,0.5);
             justify-content: center;
             align-items: center;
-            backdrop-filter: blur(3px);
         }
 
         .modal.active { display: flex; }
@@ -1724,19 +1723,19 @@
         /* Кнопка настроек в углу */
 .settings-btn {
     position: absolute;
-    top: 20px;
-    right: 20px;
-    width: 44px;
-    height: 44px;
+    top: 5px;
+    right: 5px;
+    width: 30px;
+    height: 30px;
     border-radius: 50%;
     background: #f7fafc;
     border: 2px solid #e2e8f0;
-    font-size: 20px;
+    font-size: 18px;
     cursor: pointer;
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: all 0.3s;
+    transition: transform 0.2s, border-color 0.2s;
     z-index: 100;
     box-shadow: 0 2px 10px rgba(0,0,0,0.1);
 }
@@ -1772,7 +1771,7 @@
     font-weight: 600;
     color: #2d3748;
     cursor: pointer;
-    transition: all 0.2s;
+    transition: background 0.15s, border-color 0.15s, transform 0.1s;
     text-align: left;
 }
 .settings-list button:hover {
@@ -2191,16 +2190,6 @@
             </div>
         </div>
 
-        <div class="actions">
-            <button class="btn-action btn-export" onclick="exportCSV()">📊 Экспорт CSV</button>
-            <button class="btn-action btn-export" onclick="exportToExcel()">📊 Экспорт Excel</button>
-            <div class="file-input-wrapper">
-                <button class="btn-action btn-import">📤 Импорт CSV</button>
-                <input type="file" accept=".csv" onchange="importCSV(event)">
-            </div>
-        </div>
-    </div>
-
     <!-- Модалка редактирования категорий -->
     <div class="modal" id="categoriesModal">
         <div class="modal-content" style="max-width: 600px;">
@@ -2407,11 +2396,64 @@
     <button onclick="openLicenseFromSettings()">🔑 Лицензия</button>
     <button onclick="openSyncFromSettings()">🔄 Синхронизация</button>
     <button onclick="openCategoriesFromSettings()">📂 Редактирование категорий</button>
-    <button onclick="openBackupFromSettings()">💾 Сохранить всё (файл)</button>
-    <button onclick="openRestoreFromSettings()">📂 Загрузить всё (файл)</button>
-    <button onclick="toggleAutoSave()" id="autoSaveBtn">📁 Автосохранение в папку</button>
+    <button onclick="closeSettingsMenu(); showDataModal();">💾 Сохранение и загрузка</button>
     <div id="autoSaveStatus" style="font-size: 12px; color: #718096; padding: 8px 18px; display: none;"></div>
+    <div id="appVersionDisplay" style="text-align:center;font-size:12px;color:#a0aec0;padding:12px 0 4px 0;border-top:1px solid #e2e8f0;margin-top:8px;">
+        Delo
+    </div>
 </div>
+    </div>
+</div>
+
+<!-- Модалка «Сохранение и загрузка» -->
+<div class="modal" id="dataModal">
+    <div class="modal-content" style="max-width: 500px;">
+        <button class="modal-close" onclick="closeDataModal()">&times;</button>
+        <h2>💾 Сохранение и загрузка</h2>
+        <p style="color:#718096;font-size:13px;margin-bottom:20px;">
+            Экспорт данных для бэкапа или переноса на другое устройство.
+        </p>
+        <div class="settings-list">
+            <button onclick="exportCSV()">📊 Экспорт CSV</button>
+            <button onclick="exportToExcel()">📊 Экспорт Excel</button>
+            <div class="file-input-wrapper">
+                <button class="btn-action btn-import" style="width:100%;text-align:left;padding:14px 18px;background:#f7fafc;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;font-weight:600;color:#2d3748;cursor:pointer;display:flex;align-items:center;gap:12px;">📤 Импорт CSV</button>
+                <input type="file" accept=".csv" onchange="importCSV(event)">
+            </div>
+            <button onclick="exportAllData()">💾 Сохранить всё (файл)</button>
+            <div class="file-input-wrapper">
+                <button class="btn-action btn-import" style="width:100%;text-align:left;padding:14px 18px;background:#f7fafc;border:2px solid #e2e8f0;border-radius:10px;font-size:15px;font-weight:600;color:#2d3748;cursor:pointer;display:flex;align-items:center;gap:12px;">📂 Загрузить всё (файл)</button>
+                <input type="file" accept=".json" onchange="importAllData(event)">
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Универсальная модалка подтверждения -->
+<div class="modal" id="confirmModal">
+    <div class="modal-content" style="max-width: 420px;">
+        <h2 id="confirmTitle" style="margin-bottom:15px;">Подтверждение</h2>
+        <p id="confirmMessage" style="color:#4a5568;font-size:14px;line-height:1.6;margin-bottom:20px;white-space:pre-line;"></p>
+        <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" id="confirmCancelBtn">Отмена</button>
+            <button type="button" class="btn-modal-save" id="confirmOkBtn" style="background:linear-gradient(135deg,#fc8181 0%,#f56565 100%);">OK</button>
+        </div>
+    </div>
+</div>
+
+<!-- Универсальная модалка ввода -->
+<div class="modal" id="promptModal">
+    <div class="modal-content" style="max-width: 420px;">
+        <h2 id="promptTitle" style="margin-bottom:15px;">Ввод</h2>
+        <p id="promptMessage" style="color:#4a5568;font-size:14px;line-height:1.6;margin-bottom:15px;white-space:pre-line;"></p>
+        <div class="form-group" id="promptInputGroup">
+            <input type="text" id="promptInput" style="width:100%;padding:10px 14px;border:2px solid #e2e8f0;border-radius:8px;font-size:15px;">
+        </div>
+        <div id="promptButtonsGroup" style="display:none;flex-direction:column;gap:8px;margin-bottom:15px;"></div>
+        <div class="modal-actions">
+            <button type="button" class="btn-modal-cancel" id="promptCancelBtn">Отмена</button>
+            <button type="button" class="btn-modal-save" id="promptOkBtn">OK</button>
+        </div>
     </div>
 </div>
 
@@ -3092,6 +3134,14 @@ function showSettingsMenu() {
     document.getElementById('settingsMenuModal').classList.add('active');
 }
 
+function showDataModal() {
+    document.getElementById('dataModal').classList.add('active');
+}
+
+function closeDataModal() {
+    document.getElementById('dataModal').classList.remove('active');
+}
+
 function closeSettingsMenu() {
     document.getElementById('settingsMenuModal').classList.remove('active');
 }
@@ -3174,8 +3224,33 @@ function showLicenseModal() {
 }
 
 function showBuyLicenseInfo() {
-    // Пока заглушка — потом заменим на ваш контакт
-    alert('Для покупки лицензии свяжитесь с продавцом:\n\n📧 email: (укажите позже)\n💬 Telegram: (укажите позже)\n\nПосле оплаты вы получите лицензионный ключ, который нужно ввести в поле выше.');
+    // ============================================================
+    // === КУПИТЬ ЛИЦЕНЗИЮ ===
+    // === Замените ссылку и контакт на свои, когда будут готовы ===
+    // ============================================================
+    const TELEGRAM_BOT_URL = ''; // например: 'https://t.me/delo_license_bot'
+    const CONTACT = '';          // например: 'email@example.com' или '@username'
+
+    let message = '🛒 *Покупка лицензии Delo*\n\n';
+    message += 'Лицензия выдаётся на одно устройство и действует бессрочно.\n\n';
+
+    if (TELEGRAM_BOT_URL) {
+        message += '🤖 *Купить через бота:*\n' + TELEGRAM_BOT_URL + '\n\n';
+    }
+
+    if (CONTACT) {
+        message += '💬 *Связаться с продавцом:*\n' + CONTACT + '\n\n';
+    }
+
+    if (!TELEGRAM_BOT_URL && !CONTACT) {
+        message += '⚠️ Контакты продавца ещё не указаны. ';
+        message += 'Пожалуйста, свяжитесь с продавцом другим способом.\n\n';
+    }
+
+    message += 'После оплаты вы получите лицензионный ключ, ';
+    message += 'который нужно ввести в поле выше.';
+
+    alert(message);
 }
 
 function closeLicenseModal() {
@@ -3252,14 +3327,14 @@ function showWelcomeModal() {
     setTimeout(() => document.getElementById('welcomeShopNameInput').focus(), 100);
 }
 
-function closeWelcomeModal() {
+async function closeWelcomeModal() {
     const input = document.getElementById('welcomeShopNameInput');
     const hasName = input.value.trim().length > 0;
     
     if (!hasName) {
-        if (!confirm('Название магазина можно изменить позже в настройках (⚙️ в правом верхнем углу). Закрыть без сохранения?')) {
-            return;
-        }
+        if (!await showConfirm('Название магазина можно изменить позже в настройках (⚙️ в правом верхнем углу). Закрыть без сохранения?', { title: 'Закрыть без сохранения?', danger: false })) {
+    return;
+}
     }
     
     document.getElementById('welcomeModal').classList.remove('active');
@@ -3405,6 +3480,146 @@ document.getElementById('welcomeShopNameInput').addEventListener('keypress', fun
             return Date.now().toString() + '_' + Math.random().toString(36).substr(2, 9);
         }
 
+        // ============================================================
+// === УНИВЕРСАЛЬНЫЕ МОДАЛКИ (замена confirm / prompt) ===
+// ============================================================
+
+function showConfirm(message, options = {}) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        const titleEl = document.getElementById('confirmTitle');
+        const msgEl = document.getElementById('confirmMessage');
+        const okBtn = document.getElementById('confirmOkBtn');
+        const cancelBtn = document.getElementById('confirmCancelBtn');
+
+        titleEl.textContent = options.title || 'Подтверждение';
+        msgEl.textContent = message;
+        okBtn.textContent = options.okText || 'OK';
+        cancelBtn.textContent = options.cancelText || 'Отмена';
+
+        // Цвет кнопки OK (по умолчанию красный для удаления)
+        if (options.danger === false) {
+            okBtn.style.background = 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)';
+        } else {
+            okBtn.style.background = 'linear-gradient(135deg, #fc8181 0%, #f56565 100%)';
+        }
+
+        modal.classList.add('active');
+
+        const cleanup = () => {
+            modal.classList.remove('active');
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+            modal.onclick = null;
+        };
+
+        okBtn.onclick = () => { cleanup(); resolve(true); };
+        cancelBtn.onclick = () => { cleanup(); resolve(false); };
+        modal.onclick = (e) => {
+            if (e.target === modal) { cleanup(); resolve(false); }
+        };
+    });
+}
+
+function showPrompt(message, defaultValue = '', options = {}) {
+    return new Promise((resolve) => {
+        const modal = document.getElementById('promptModal');
+        const titleEl = document.getElementById('promptTitle');
+        const msgEl = document.getElementById('promptMessage');
+        const input = document.getElementById('promptInput');
+        const inputGroup = document.getElementById('promptInputGroup');
+        const buttonsGroup = document.getElementById('promptButtonsGroup');
+        const okBtn = document.getElementById('promptOkBtn');
+        const cancelBtn = document.getElementById('promptCancelBtn');
+
+        titleEl.textContent = options.title || 'Ввод';
+        msgEl.textContent = message;
+
+        // Режим с кнопками (если передан options.buttons = [{label, value}, ...])
+        if (options.buttons && options.buttons.length > 0) {
+            inputGroup.style.display = 'none';
+            okBtn.style.display = 'none';
+            buttonsGroup.style.display = 'flex';
+            buttonsGroup.innerHTML = '';
+
+            options.buttons.forEach(btn => {
+                const b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = btn.label;
+                b.style.cssText = `
+                    width:100%;
+                    text-align:left;
+                    padding:14px 18px;
+                    background:#f7fafc;
+                    border:2px solid #e2e8f0;
+                    border-radius:10px;
+                    font-size:15px;
+                    font-weight:600;
+                    color:#2d3748;
+                    cursor:pointer;
+                    transition: background 0.15s, border-color 0.15s;
+                `;
+                b.onmouseenter = () => { b.style.background = '#ebf4ff'; b.style.borderColor = '#667eea'; };
+                b.onmouseleave = () => { b.style.background = '#f7fafc'; b.style.borderColor = '#e2e8f0'; };
+                b.onclick = () => {
+                    cleanup();
+                    resolve(btn.value);
+                };
+                buttonsGroup.appendChild(b);
+            });
+        } else {
+            // Обычный режим с полем ввода
+            inputGroup.style.display = 'block';
+            okBtn.style.display = '';
+            buttonsGroup.style.display = 'none';
+            input.value = defaultValue;
+            setTimeout(() => { input.focus(); input.select(); }, 100);
+        }
+
+        modal.classList.add('active');
+
+        const cleanup = () => {
+            modal.classList.remove('active');
+            okBtn.onclick = null;
+            cancelBtn.onclick = null;
+            input.onkeydown = null;
+        };
+
+        const submit = () => {
+            const value = input.value;
+            cleanup();
+            resolve(value);
+        };
+
+        okBtn.onclick = submit;
+        cancelBtn.onclick = () => { cleanup(); resolve(null); };
+        input.onkeydown = (e) => {
+            if (e.key === 'Enter') submit();
+            if (e.key === 'Escape') { cleanup(); resolve(null); }
+        };
+    });
+}
+
+// ============================================================
+// === ВЕРСИЯ ПРИЛОЖЕНИЯ (из service-worker.js) ===
+// ============================================================
+async function loadAppVersion() {
+    try {
+        const response = await fetch('service-worker.js', { cache: 'no-store' });
+        if (!response.ok) return;
+        const text = await response.text();
+        const match = text.match(/const\s+CACHE_VERSION\s*=\s*['"]([^'"]+)['"]/);
+        if (match && match[1]) {
+            // Преобразуем 'delo-v1.0.10' → 'Delo v1.0.10'
+            const version = match[1].replace(/^delo-/, '');
+            const display = document.getElementById('appVersionDisplay');
+            if (display) display.textContent = 'Delo ' + version;
+        }
+    } catch (e) {
+        console.log('Не удалось загрузить версию:', e);
+    }
+}
+
         function showToast(message, type = 'success') {
             const oldToasts = document.querySelectorAll('.toast');
             oldToasts.forEach(t => t.remove());
@@ -3518,15 +3733,16 @@ document.getElementById('welcomeShopNameInput').addEventListener('keypress', fun
             showToast(`✅ Категория переименована. Обновлено товаров: ${updated}`);
         }
 
-        function clearHiddenProductNames() {
-    if (!confirm('Вернуть все скрытые названия в подсказки?')) return;
+        async function clearHiddenProductNames() {
+    if (!await showConfirm('Вернуть все скрытые названия в подсказки?', { title: 'Вернуть названия?', danger: false })) return;
+
     hiddenProductNames = [];
     updateProductNamesHistory();
     saveDataLocal();
     showToast('✅ Все названия возвращены в подсказки');
 }
 
-        function deleteCategoryFromModal(index) {
+        async function deleteCategoryFromModal(index) {
             const catName = categories[index];
             const count = sales.filter(s => s.category === catName).length;
             
@@ -3537,22 +3753,18 @@ document.getElementById('welcomeShopNameInput').addEventListener('keypress', fun
             
             if (count > 0) {
                 const otherCategories = categories.filter((_, i) => i !== index);
-                const targetIndex = prompt(
-                    `В категории "${catName}" ${count} продаж.\n\n` +
-                    `Введите номер категории, в которую перенести товары:\n\n` +
-                    otherCategories.map((c, i) => `${i + 1}. ${c}`).join('\n'),
-                    '1'
-                );
+const targetCategory = await showPrompt(
+    `В категории "${catName}" ${count} продаж.\n\n` +
+    `Выберите категорию, в которую перенести товары:`,
+    '',
+    {
+        title: 'Перенос товаров',
+        buttons: otherCategories.map(c => ({ label: '📂 ' + c, value: c }))
+    }
+);
+
+if (!targetCategory) return;
                 
-                if (targetIndex === null) return;
-                
-                const targetIdx = parseInt(targetIndex) - 1;
-                if (isNaN(targetIdx) || targetIdx < 0 || targetIdx >= otherCategories.length) {
-                    showToast('❌ Неверный номер категории', 'error');
-                    return;
-                }
-                
-                const targetCategory = otherCategories[targetIdx];
                 
                 sales.forEach(s => {
                     if (s.category === catName) {
@@ -3572,7 +3784,7 @@ document.getElementById('welcomeShopNameInput').addEventListener('keypress', fun
                 
                 showToast(`✅ Категория удалена. Товары перенесены в "${targetCategory}"`);
             } else {
-                if (!confirm(`Удалить категорию "${catName}"?`)) return;
+                if (!await showConfirm(`Удалить категорию "${catName}"?`, { title: 'Удалить категорию?' })) return;
                 
                 categories.splice(index, 1);
                 saveData();
@@ -3845,11 +4057,11 @@ list.querySelectorAll('.item').forEach(el => {
 list.classList.add('active');
         }
 
-        function hideProductName(name) {
+        async function hideProductName(name) {
     if (!name) return;
-    if (!confirm(`Убрать "${name}" из подсказок?\n\nПродажи с этим названием останутся, но в автодополнении его больше не будет.`)) {
-        return;
-    }
+    if (!await showConfirm(`Убрать "${name}" из подсказок?\n\nПродажи с этим названием останутся, но в автодополнении его больше не будет.`, { title: 'Убрать из подсказок?' })) {
+    return;
+}
     if (!hiddenProductNames.includes(name)) {
         hiddenProductNames.push(name);
     }
@@ -4005,8 +4217,8 @@ list.classList.add('active');
             saveData();
         }
 
-        function deleteRestockItem(name) {
-            if (!confirm(`Удалить "${name}" из списка на закупку?`)) return;
+        async function deleteRestockItem(name) {
+            if (!await showConfirm(`Удалить "${name}" из списка на закупку?`, { title: 'Удалить товар?' })) return;
             restockItems = restockItems.filter(i => i.name !== name);
             renderRestock();
             updateRestockBadge();
@@ -4177,8 +4389,8 @@ list.classList.add('active');
             }
         }
 
-        function deleteRepair(id) {
-            if (!confirm('Удалить этот ремонт?')) return;
+        async function deleteRepair(id) {
+            if (!await showConfirm('Удалить этот ремонт?', { title: 'Удалить ремонт?' })) return;
             repairs = repairs.filter(r => String(r.id) !== String(id));
             saveData();
             renderRepairs();
@@ -4303,8 +4515,8 @@ list.classList.add('active');
             }
         }
 
-        function deleteOrder(id) {
-            if (!confirm('Удалить этот заказ?')) return;
+        async function deleteOrder(id) {
+            if (!await showConfirm('Удалить этот заказ?', { title: 'Удалить заказ?' })) return;
             orders = orders.filter(o => String(o.id) !== String(id));
             saveData();
             renderOrders();
@@ -4635,8 +4847,8 @@ list.classList.add('active');
         // ============================================================
         // === УДАЛЕНИЕ И РЕДАКТИРОВАНИЕ ПРОДАЖ ===
         // ============================================================
-        function deleteSale(id) {
-            if (!confirm('Удалить эту продажу?')) return;
+        async function deleteSale(id) {
+            if (!await showConfirm('Удалить эту продажу?', { title: 'Удалить продажу?' })) return;
             
             deletedIds[String(id)] = new Date().toISOString();
             
@@ -4867,14 +5079,14 @@ function exportAllData() {
 // ============================================================
 // === ИМПОРТ ВСЕХ ДАННЫХ (JSON) ===
 // ============================================================
-function importAllData(event) {
+async function importAllData(event) {
     const file = event.target.files[0];
     if (!file) return;
     
     const reader = new FileReader();
     reader.readAsText(file, 'UTF-8');
     
-    reader.onload = function(e) {
+    reader.onload = async function(e) {
         try {
             const data = JSON.parse(e.target.result);
             
@@ -4886,19 +5098,20 @@ function importAllData(event) {
             }
             
             // Спрашиваем режим
-            const replace = confirm(
-                `📂 Файл загружен.\n\n` +
-                `Продаж: ${(data.sales || []).length}\n` +
-                `Ремонтов: ${(data.repairs || []).length}\n` +
-                `Заказов: ${(data.orders || []).length}\n` +
-                `Закупок: ${(data.restockItems || []).length}\n\n` +
-                `Нажмите ОК — ЗАМЕНИТЬ все текущие данные.\n` +
-                `Нажмите Отмена — ДОБАВИТЬ к текущим (без дубликатов).`
-            );
+            const replace = await showConfirm(
+    `📂 Файл загружен.\n\n` +
+    `Продаж: ${(data.sales || []).length}\n` +
+    `Ремонтов: ${(data.repairs || []).length}\n` +
+    `Заказов: ${(data.orders || []).length}\n` +
+    `Закупок: ${(data.restockItems || []).length}\n\n` +
+    `Нажмите ОК — ЗАМЕНИТЬ все текущие данные.\n` +
+    `Нажмите Отмена — ДОБАВИТЬ к текущим (без дубликатов).`,
+    { title: 'Загрузить файл?', danger: false, okText: 'Заменить', cancelText: 'Добавить' }
+);
             
             if (replace) {
                 // Замена
-                if (!confirm('⚠️ Все текущие данные будут удалены. Продолжить?')) {
+                if (!await showConfirm('⚠️ Все текущие данные будут удалены. Продолжить?', { title: 'Очистить всё?' })) {
                     event.target.value = '';
                     return;
                 }
@@ -5000,9 +5213,9 @@ function importAllData(event) {
     };
 }
 
-        function clearAll() {
-            if (!confirm('Удалить все данные? Это действие нельзя отменить!')) return;
-            if (!confirm('Вы уверены?')) return;
+        async function clearAll() {
+    if (!await showConfirm('Удалить все данные? Это действие нельзя отменить!', { title: 'Очистить всё?' })) return;
+    if (!await showConfirm('Вы уверены?', { title: 'Точно уверены?' })) return;
             sales.forEach(s => { deletedIds[String(s.id)] = new Date().toISOString(); });
             sales = [];
             restockItems = [];
@@ -5301,7 +5514,7 @@ if (!saleDateInput.value || saleDateInput.dataset.auto === 'true') {
             document.getElementById('importModal').classList.add('active');
         }
 
-        function confirmImport() {
+        async function confirmImport() {
             if (importedData.length === 0) return;
             const mode = document.querySelector('input[name="importMode"]:checked').value;
             
@@ -5310,7 +5523,7 @@ if (!saleDateInput.value || saleDateInput.dataset.auto === 'true') {
             let skipped = 0;
             
             if (mode === 'replace') {
-                if (!confirm('⚠️ Все текущие данные будут удалены. Продолжить?')) return;
+                if (!await showConfirm('⚠️ Все текущие данные будут удалены. Продолжить?', { title: 'Очистить всё?' })) return;
                 sales.forEach(s => { deletedIds[String(s.id)] = now; });
                 sales = [];
             }
@@ -5369,6 +5582,7 @@ if (!saleDateInput.value || saleDateInput.dataset.auto === 'true') {
             
             loadData();
             loadShopName();
+            loadAppVersion();
 
                 // Лицензирование: проверка при старте
     getDeviceId();
