@@ -5693,10 +5693,8 @@ document.getElementById('saleDate').addEventListener('change', function() {
 
         // Перезагрузка при смене контроллера (после активации нового SW)
         navigator.serviceWorker.addEventListener('controllerchange', () => {
-            if (refreshing) return;
-            refreshing = true;
-            window.location.reload();
-        });
+    // Не перезагружаем автоматически — пользователь нажмёт «Обновить» в баннере
+});
 
         // Баннер «Доступно обновление»
         function showUpdateBanner() {
@@ -5748,9 +5746,12 @@ document.getElementById('saleDate').addEventListener('change', function() {
             document.body.appendChild(banner);
 
             document.getElementById('pwaUpdateBtn').onclick = () => {
-                if (newWorker) newWorker.postMessage('SKIP_WAITING');
-                banner.remove();
-            };
+    if (newWorker) newWorker.postMessage('SKIP_WAITING');
+    banner.remove();
+    // Перезагружаем страницу после активации нового SW
+    setTimeout(() => window.location.reload(), 500);
+};
+
             document.getElementById('pwaUpdateClose').onclick = () => banner.remove();
         }
     })();
